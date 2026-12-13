@@ -3,8 +3,19 @@ package com.fixforward.identity.config;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 
+import java.security.KeyPair;
+import java.security.KeyPairGenerator;
+import java.security.interfaces.RSAPrivateKey;
+import java.security.interfaces.RSAPublicKey;
 import java.time.Duration;
+import java.util.Base64;
+import java.util.List;
+import com.nimbusds.jose.jwk.JWKSet;
+import com.nimbusds.jose.jwk.RSAKey;
+import com.nimbusds.jose.jwk.JWKSelector;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.oauth2.core.AuthorizationGrantType;
@@ -66,5 +77,32 @@ class OAuth2AuthorizationServerConfigTest {
     void rejectsMissingMatchingClientCredentials() {
         assertThrows(IllegalStateException.class, () -> configuration.registeredClientRepository(
                 passwordEncoder, "matching-service", " ", "", "", "", ""));
+    }
+
+    @Test
+    void publishesCustomerAndAuthorizationServerSigningKeys() throws Exception {
+        KeyPairGenerator generator = KeyPairGenerator.getInstance("RSA");
+        generator.initialize(2048);
+        KeyPair authorizationKeyPair = generator.generateKeyPair();
+        KeyPair customerKeyPair = generator.generateKeyPair();
+
+        RSAKey customerKey = new RSAKey.Builder((RSAPublicKey) customerKeyPair.getPublic())
+                .privateKey((RSAPrivateKey) customerKeyPair.getPrivate())
+                .keyID("customer-key")
+                .build();
+        String publicKey = Base64.getEncoder().encodeToString(
+                authorizationKeyPair.getPublic().getEncoded());
+        String privateKey = Base64.getEncoder().encodeToString(
+                authorizationKeyPair.getPrivate().getEncoded());
+
+        JWKSelector selector = mock(JWKSelector.class);
+        configuration.jwkSource(publicKey, privateKey, "authorization-key", customerKey)
+                .get(selector, null);
+
+        org.mockito.ArgumentCaptor<JWKSet> captor =
+                org.mockito.ArgumentCaptor.forClass(JWKSet.class);
+        verify(selector).select(captor.capture());
+        assertEquals(List.of("authorization-key", "customer-key"),
+                captor.getValue().getKeys().stream().map(key -> key.getKeyID()).toList());
     }
 }

@@ -129,7 +129,8 @@ public class OAuth2AuthorizationServerConfig {
     JWKSource<SecurityContext> jwkSource(
             @Value("${fixforward.oauth2.signing.public-key-base64}") String publicKeyBase64,
             @Value("${fixforward.oauth2.signing.private-key-base64}") String privateKeyBase64,
-            @Value("${fixforward.oauth2.signing.key-id:fixforward-2026-01}") String keyId) throws Exception {
+            @Value("${fixforward.oauth2.signing.key-id:fixforward-2026-01}") String keyId,
+            RSAKey customerRsaKey) throws Exception {
 
         KeyFactory keyFactory = KeyFactory.getInstance("RSA");
         RSAPublicKey publicKey = (RSAPublicKey) keyFactory.generatePublic(
@@ -143,7 +144,7 @@ public class OAuth2AuthorizationServerConfig {
         }
 
         RSAKey rsaKey = new RSAKey.Builder(publicKey).privateKey(privateKey).keyID(keyId).build();
-        JWKSet jwkSet = new JWKSet(rsaKey);
+        JWKSet jwkSet = new JWKSet(java.util.List.of(rsaKey, customerRsaKey));
         return (selector, context) -> selector.select(jwkSet);
     }
 
