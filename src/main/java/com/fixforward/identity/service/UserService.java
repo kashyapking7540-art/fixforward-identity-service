@@ -35,16 +35,30 @@ public class UserService {
 }
 
     public RegisterResponse registerUser(RegisterRequest request) {
+        return registerUser(request, "CUSTOMER", "User registered successfully");
+    }
+
+    public RegisterResponse registerProviderUser(RegisterRequest request) {
+        return registerUser(
+                request,
+                "PROVIDER",
+                "Provider account created successfully.");
+    }
+
+    private RegisterResponse registerUser(
+            RegisterRequest request,
+            String roleName,
+            String message) {
 
         if (userRepository.existsByEmail(request.getEmail())) {
             throw new DuplicateEmailException(
                     "Email is already registered");
         }
 
-        Role customerRole = roleRepository.findByName("CUSTOMER")
+        Role role = roleRepository.findByName(roleName)
                 .orElseThrow(() ->
                         new IllegalStateException(
-                                "CUSTOMER role not found"));
+                                roleName + " role not found"));
 
         User user = new User();
 
@@ -53,14 +67,14 @@ public class UserService {
         user.setPassword(
                 passwordEncoder.encode(request.getPassword()));
         user.setPhoneNumber(request.getPhoneNumber());
-        user.setRole(customerRole);
+        user.setRole(role);
 
         userRepository.save(user);
 
         return new RegisterResponse(
-                "User registered successfully",
+                message,
                 user.getEmail(),
-                customerRole.getName()
+                role.getName()
         );
     }
 

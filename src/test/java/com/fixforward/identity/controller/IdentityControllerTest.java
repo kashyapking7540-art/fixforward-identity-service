@@ -58,6 +58,30 @@ class IdentityControllerTest {
     }
 
     @Test
+    void shouldRegisterProviderAccount() throws Exception {
+        when(userService.registerProviderUser(any(RegisterRequest.class)))
+                .thenReturn(new RegisterResponse(
+                        "Provider account created successfully.",
+                        "provider.test@example.com",
+                        "PROVIDER"
+                ));
+
+        mockMvc.perform(post("/api/v1/identity/register/provider")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {
+                            "fullName": "Provider Owner",
+                            "email": "provider.test@example.com",
+                            "password": "ProviderTest123",
+                            "phoneNumber": "9876543210"
+                        }
+                        """))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.role").value("PROVIDER"))
+                .andExpect(jsonPath("$.email").value("provider.test@example.com"));
+    }
+
+    @Test
     void shouldRejectInvalidRegistrationData() throws Exception {
 
         mockMvc.perform(post("/api/v1/identity/register")

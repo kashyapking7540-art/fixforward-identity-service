@@ -40,6 +40,7 @@ public class SecurityConfig {
                 .requestMatchers(
                     HttpMethod.POST,
                     "/api/v1/identity/register",
+                    "/api/v1/identity/register/provider",
                     "/api/v1/identity/login"
                 ).permitAll()
 

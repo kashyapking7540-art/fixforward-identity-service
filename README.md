@@ -178,10 +178,11 @@ http://localhost:8080/api/v1/identity
 | Method | Endpoint | Description |
 |---|---|---|
 | POST | /register | Register a new customer |
+| POST | /register/provider | Register a provider login account |
 | POST | /login | Authenticate a user |
 | GET | /customer/me | Retrieve authenticated customer identity |
 
-### Registration
+### Customer registration
 
 ```http
 POST /api/v1/identity/register
@@ -200,6 +201,18 @@ Example request:
 ```
 
 Successful registration returns HTTP 201 Created.
+
+### Provider registration
+
+```http
+POST /api/v1/identity/register/provider
+Content-Type: application/json
+```
+
+Provider sign-up creates a `PROVIDER` login account. The provider signs in and
+submits a business profile through the Provider portal; that profile starts
+pending administrator verification. There is no public administrator
+registration endpoint.
 
 ### Login
 

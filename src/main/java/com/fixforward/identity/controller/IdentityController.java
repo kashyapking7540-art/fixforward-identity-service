@@ -40,6 +40,17 @@ public class IdentityController {
                 .body(response);
     }
 
+    @PostMapping("/register/provider")
+    public ResponseEntity<RegisterResponse> registerProviderUser(
+            @Valid @RequestBody RegisterRequest request) {
+
+        RegisterResponse response = userService.registerProviderUser(request);
+
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(response);
+    }
+
     @PostMapping("/login")
     public ResponseEntity<LoginResponse> loginUser(
             @Valid @RequestBody LoginRequest request) {

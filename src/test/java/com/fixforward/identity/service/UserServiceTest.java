@@ -19,6 +19,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.ArgumentCaptor;
 
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -93,6 +94,31 @@ class UserServiceTest {
 
         verify(passwordEncoder).encode("RahulTest123");
         verify(userRepository).save(any(User.class));
+    }
+
+    @Test
+    void shouldRegisterProviderWithProviderRole() {
+        RegisterRequest request = new RegisterRequest();
+        request.setFullName("Provider Owner");
+        request.setEmail("provider.test@example.com");
+        request.setPassword("ProviderTest123");
+        request.setPhoneNumber("9876543210");
+        Role providerRole = new Role("PROVIDER");
+
+        when(userRepository.existsByEmail(request.getEmail())).thenReturn(false);
+        when(roleRepository.findByName("PROVIDER")).thenReturn(Optional.of(providerRole));
+        when(passwordEncoder.encode(request.getPassword())).thenReturn("hashed-provider-password");
+        when(userRepository.save(any(User.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        RegisterResponse response = userService.registerProviderUser(request);
+
+        assertEquals("PROVIDER", response.getRole());
+        assertEquals(request.getEmail(), response.getEmail());
+        ArgumentCaptor<User> savedUser = ArgumentCaptor.forClass(User.class);
+        verify(userRepository).save(savedUser.capture());
+        assertEquals(providerRole, savedUser.getValue().getRole());
+        verify(passwordEncoder).encode(request.getPassword());
     }
 
     @Test
