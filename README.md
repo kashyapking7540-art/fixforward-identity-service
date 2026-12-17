@@ -214,6 +214,20 @@ submits a business profile through the Provider portal; that profile starts
 pending administrator verification. There is no public administrator
 registration endpoint.
 
+### Single administrator provisioning
+
+Set `FIXFORWARD_ADMIN_EMAIL`, `FIXFORWARD_ADMIN_FULL_NAME`, and
+`FIXFORWARD_ADMIN_PASSWORD` before starting Identity Service. Startup reconciles
+the configured account as the only enabled administrator:
+
+- The configured email becomes an enabled `ADMIN` account.
+- Existing accounts with the `ADMIN` role are demoted to `CUSTOMER` and disabled.
+- Public customer and provider registration cannot create an administrator.
+
+Use the email and password configured in the environment. Keep the password in
+an ignored local `.env` file or secret manager; do not put credentials in source
+control.
+
 ### Login
 
 ```http
